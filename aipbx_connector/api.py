@@ -332,6 +332,8 @@ def recording_ready(data: dict):
 		return
 	doc = _call_log(data, create=False)
 	if not doc:
+		if (data.get("direction") or "").lower() == "internal":
+			return
 		raise ValueError("Recording arrived before its call log")
 	doc.recording_url = f"/api/method/aipbx_connector.api.recording?call_log={doc.name}&id={int(rec_id)}"
 	doc.save(ignore_permissions=True)
@@ -343,6 +345,8 @@ def ai_completed(data: dict):
 		return
 	doc = _call_log(data, create=False)
 	if not doc:
+		if (data.get("direction") or "").lower() == "internal":
+			return
 		raise ValueError("AI summary arrived before its call log")
 	doc.summary = summary[:2000]
 	doc.save(ignore_permissions=True)
